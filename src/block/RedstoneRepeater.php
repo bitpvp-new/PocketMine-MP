@@ -27,6 +27,7 @@ use pocketmine\block\utils\HorizontalFacing;
 use pocketmine\block\utils\HorizontalFacingTrait;
 use pocketmine\block\utils\PoweredByRedstone;
 use pocketmine\block\utils\PoweredByRedstoneTrait;
+use pocketmine\block\utils\RedstoneSignalEmitter;
 use pocketmine\block\utils\StaticSupportTrait;
 use pocketmine\block\utils\SupportType;
 use pocketmine\data\runtime\RuntimeDataDescriber;
@@ -37,7 +38,7 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\world\BlockTransaction;
 
-class RedstoneRepeater extends Flowable implements PoweredByRedstone, HorizontalFacing{
+class RedstoneRepeater extends Flowable implements PoweredByRedstone, HorizontalFacing, RedstoneSignalEmitter{
 	use HorizontalFacingTrait;
 	use PoweredByRedstoneTrait;
 	use StaticSupportTrait;
@@ -47,10 +48,13 @@ class RedstoneRepeater extends Flowable implements PoweredByRedstone, Horizontal
 
 	protected int $delay = self::MIN_DELAY;
 
+	protected bool $locked = false;
+
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->horizontalFacing($this->facing);
 		$w->boundedIntAuto(self::MIN_DELAY, self::MAX_DELAY, $this->delay);
 		$w->bool($this->powered);
+		$w->bool($this->locked);
 	}
 
 	public function getDelay() : int{ return $this->delay; }
@@ -61,6 +65,13 @@ class RedstoneRepeater extends Flowable implements PoweredByRedstone, Horizontal
 			throw new \InvalidArgumentException("Delay must be in range " . self::MIN_DELAY . " ... " . self::MAX_DELAY);
 		}
 		$this->delay = $delay;
+		return $this;
+	}
+
+	public function isLocked() : bool{ return $this->locked; }
+
+	public function setLocked(bool $locked) : self{
+		$this->locked = $locked;
 		return $this;
 	}
 
